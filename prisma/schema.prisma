@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  googleId      String    @unique
+  email         String    @unique
+  name          String
+  avatarUrl     String?
+  createdAt     DateTime  @default(now())
+
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+  contacts         Contact[] @relation("OwnerContacts")
+  targetedBy       Contact[] @relation("TargetContacts")
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  content    String
+  sentAt     DateTime @default(now())
+  isRead     Boolean  @default(false)
+
+  fromUser   User   @relation("SentMessages", fields: [fromUserId], references: [id])
+  fromUserId String
+  toUser     User   @relation("ReceivedMessages", fields: [toUserId], references: [id])
+  toUserId   String
+}
+
+model Contact {
+  id            String   @id @default(cuid())
+  characterType String   @default("frog")
+  nickname      String?
+  createdAt     DateTime @default(now())
+
+  owner        User   @relation("OwnerContacts", fields: [ownerId], references: [id])
+  ownerId      String
+  targetUser   User   @relation("TargetContacts", fields: [targetUserId], references: [id])
+  targetUserId String
+}
