@@ -17,7 +17,7 @@ app.get("/", (req, res) => {
   res.send("mastop server running!");
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3005;
 server.listen(PORT, () => {
   console.log(`서버 실행 중 : http://localhost:${PORT}`);
 });
