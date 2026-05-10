@@ -18,6 +18,8 @@ module.exports = (app, clients) => {
 
     // 수신자가 접속 중이면 WebSocket으로 실시간 전달
     const targetSocket = clients.get(toUserId);
+    console.log("[msg] clients 목록:", [...clients.keys()]);
+    console.log("[msg] 수신자 소켓:", !!targetSocket);
     if (targetSocket) {
       targetSocket.send(
         JSON.stringify({

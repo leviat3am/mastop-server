@@ -16,6 +16,7 @@ module.exports = (server, clients) => {
           const decoded = jwt.verify(msg.token, process.env.JWT_SECRET);
           userId = decoded.userId;
           clients.set(userId, ws);
+          console.log("[ws] clients 등록:", [...clients.keys()]);
           ws.send(JSON.stringify({ type: "auth_success", userId }));
         } catch {
           ws.send(
@@ -32,7 +33,9 @@ module.exports = (server, clients) => {
     });
 
     ws.on("close", () => {
-      if (userId) clients.delete(userId);
+      const isCurrent = clients.get(userId) === ws;
+      console.log("[ws] close:", userId, "| isCurrent:", isCurrent);
+      if (userId && isCurrent) clients.delete(userId);
     });
   });
 };
